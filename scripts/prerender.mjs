@@ -132,7 +132,7 @@ A ring here means: this person was on the staff of a team that won the national 
 
 ## The other sports sites
 
-${SIBLINGS.map((s) => `- [${s.name}](${s.url}): ${s.words}.`).join('\n')}
+${SIBLINGS.map((s) => `- [${s.name}](${s.url}): ${s.words}.${s.links ? ' ' + s.links.map((l) => `[${l.name}](${l.url})`).join(' | ') : ''}`).join('\n')}
 
 ## Citing
 
