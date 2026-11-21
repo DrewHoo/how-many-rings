@@ -13,7 +13,7 @@
 //
 // Deploy: the `worker` job in .github/workflows/deploy.yml runs `wrangler deploy`
 // after every push to main (needs the CLOUDFLARE_API_TOKEN repo secret). Locally,
-// `npm run dev` passes NO_REPORT=1 so a dev run never reaches Mixpanel.
+// `pnpm run dev` passes NO_REPORT=1 so a dev run never reaches Mixpanel.
 import { Resvg, initWasm } from '@resvg/resvg-wasm'
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm'
 import alfaSlab from '../fonts/AlfaSlabOne-Regular.ttf'

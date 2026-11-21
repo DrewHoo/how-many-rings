@@ -20,18 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
-      - run: npm ci
-      # Tailwind v4 ships a native engine binary (@tailwindcss/oxide). A macOS-
-      # generated lockfile can skip the Linux variant, breaking `npm ci` builds.
-      # Install the matching version explicitly; no-op (|| true) when unneeded.
-      - run: npm install --no-save "@tailwindcss/oxide-linux-x64-gnu@$(node -p "require('@tailwindcss/oxide/package.json').version")" || true
-      # `npm run build` rebuilds rings.json from data/staffs, type-checks, bundles,
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      # `pnpm run build` rebuilds rings.json from data/staffs, type-checks, bundles,
       # then prerenders dist/index.html so crawlers get content instead of an empty div.
-      - run: npm run build
+      - run: pnpm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
@@ -59,12 +56,13 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'npm'
-          cache-dependency-path: worker/package-lock.json
-      - run: npm ci
+          cache: 'pnpm'
+          cache-dependency-path: worker/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
         working-directory: worker
       - if: env.CLOUDFLARE_API_TOKEN != ''
         uses: cloudflare/wrangler-action@v3

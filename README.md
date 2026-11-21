@@ -33,9 +33,9 @@ Rings sourced from a documented employment span rather than a staff list are mar
 ## Scripts
 
 ```bash
-npm run dev            # local dev server
-npm run build          # build data + typecheck + vite build + prerender
-npm run gen:colors     # regenerate src/team-colors.css from data/school-colors.json
+pnpm run dev            # local dev server
+pnpm run build          # build data + typecheck + vite build + prerender
+pnpm run gen:colors     # regenerate src/team-colors.css from data/school-colors.json
 node scripts/coverage-report.mjs   # dataset health — run after any merge
 ```
 
@@ -55,10 +55,10 @@ Sharing a person, like `?scope=support&open=jeff-allen`, unfurls with that perso
 The Worker reads `data/people.json`, which `scripts/prerender.mjs` writes on every build, so there is nothing to keep in sync by hand. The `worker` job in `.github/workflows/deploy.yml` deploys it after every push to main; it needs a `CLOUDFLARE_API_TOKEN` repo secret (a token from the "Edit Cloudflare Workers" template, `gh secret set CLOUDFLARE_API_TOKEN --repo DrewHoo/how-many-rings`), and until that is set the deploy step is skipped. By hand:
 
 ```bash
-cd worker && npm install && npm run deploy
+cd worker && pnpm install && pnpm run deploy
 ```
 
-`npm run preview -- jeff-allen` renders cards locally into `worker/preview/` for a look before deploying. `npm run dev` runs the Worker locally with `NO_REPORT=1`, which silences its analytics.
+`pnpm run preview -- jeff-allen` renders cards locally into `worker/preview/` for a look before deploying. `pnpm run dev` runs the Worker locally with `NO_REPORT=1`, which silences its analytics.
 
 Each preview is counted in Mixpanel, server-side, because the bot that fetches a shared link runs no script: `share unfurl` when a crawler fetches an `?open=` page and `share card` for every card request (with whether it came from the edge cache). Nothing personal goes along: the crawler's name, the country Cloudflare saw, the URL and the person it opens.
 

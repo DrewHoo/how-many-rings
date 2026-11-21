@@ -1,5 +1,5 @@
 // Render cards locally with the Worker's own card code, for eyeballing.
-// Usage: npm run preview -- jeff-allen scott-cochran   (writes preview/<id>.png, gitignored)
+// Usage: pnpm run preview -- jeff-allen scott-cochran   (writes preview/<id>.png, gitignored)
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { initWasm, Resvg } from '@resvg/resvg-wasm'
 import { cardSvg, parseTeamColors } from '../src/card.ts'

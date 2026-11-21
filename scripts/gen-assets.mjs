@@ -2,7 +2,7 @@
 // PNG icons from hand-authored SVG. Outputs are committed and served static
 // (CI does not regenerate them). Needs `sharp`, intentionally NOT a project
 // dependency — run with a throwaway install:
-//   npm i -D sharp && node scripts/gen-assets.mjs && npm uninstall sharp
+//   pnpm add -D sharp && node scripts/gen-assets.mjs && pnpm remove sharp
 import sharp from 'sharp'
 import { writeFile, readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
