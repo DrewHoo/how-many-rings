@@ -20,6 +20,7 @@ import alfaSlab from '../fonts/AlfaSlabOne-Regular.ttf'
 import plexMono from '../fonts/IBMPlexMono-SemiBold.ttf'
 import teamColorsCss from '../../src/team-colors.css'
 import { cardSvg, parseTeamColors, type CardPerson } from './card'
+import { reportAiFetch } from './ai'
 
 const SITE = 'https://drewhoover.com/how-many-rings/'
 const SITE_SLUG = 'how-many-rings'
@@ -231,7 +232,7 @@ async function renderCard(request: Request, env: ShareEnv, id: string, ctx: Exec
 /** If anything breaks, the generic site card is still a fine preview. */
 const fallbackCard = () => fetch(`${SITE}og.png`)
 
-export default {
+const handler = {
   async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url)
 
@@ -258,5 +259,14 @@ export default {
     }
 
     return fetch(request)
+  },
+} satisfies ExportedHandler<ShareEnv>
+
+export default {
+  async fetch(request, env, ctx): Promise<Response> {
+    const res = await handler.fetch(request, env, ctx)
+    // an assistant reading the page for someone: the one trace a citation leaves (ai.ts)
+    reportAiFetch(ctx, request, res, { site: SITE_SLUG, base: '/how-many-rings', token: MIXPANEL_TOKEN, off: !!env.NO_REPORT })
+    return res
   },
 } satisfies ExportedHandler<ShareEnv>
