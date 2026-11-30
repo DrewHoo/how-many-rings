@@ -91,6 +91,14 @@ function report(env: ShareEnv, ctx: ExecutionContext, request: Request, event: s
   } catch { /* reporting must never break a preview */ }
 }
 
+/**
+ * How a request for a card says it was made (`Sec-Fetch-Dest`), in the request's own terms: a picture on a page, a
+ * script's fetch, the address opened by itself, or a request that doesn't say. The open row's preview asks both of the
+ * first two ways as it opens, so neither is a save: the page's own `save image` event says what the reader did.
+ */
+const HOW = new Map([['image', 'image'], ['empty', 'fetch'], ['document', 'navigation']])
+const howAsked = (request: Request): string => HOW.get(request.headers.get('sec-fetch-dest') ?? '') ?? 'bare'
+
 /** The URL itself and the person it opens, for an event. */
 const urlProps = (url: URL, open: string) => ({
   url: url.href,
@@ -204,7 +212,7 @@ async function renderCard(request: Request, env: ShareEnv, id: string, ctx: Exec
   const cache = caches.default
   const hit = await cache.match(key)
   const cached = !!hit && hit.headers.get('content-type') === 'image/png'
-  report(env, ctx, request, 'share card', { ...urlProps(url, id), cached })
+  report(env, ctx, request, 'share card', { ...urlProps(url, id), cached, how: howAsked(request) })
   if (cached) return hit
 
   const people = await loadPeople()
