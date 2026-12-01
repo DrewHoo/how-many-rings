@@ -26,6 +26,7 @@ jobs:
           node-version: 20
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
+      - run: pnpm test
       # `pnpm run build` rebuilds rings.json from data/staffs, type-checks, bundles,
       # then prerenders dist/index.html so crawlers get content instead of an empty div.
       - run: pnpm run build

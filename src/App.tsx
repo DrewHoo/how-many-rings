@@ -5,6 +5,7 @@ import { CoachRow } from './components/CoachRow.tsx'
 import { ShareButton } from './components/ShareButton.tsx'
 import { KOFI_URL, track } from './lib/analytics.ts'
 import { SIBLINGS } from './lib/siblings.ts'
+import { CREDIT_NAME, CREDIT_PATH, personLine } from './lib/credit.ts'
 
 const BASE = import.meta.env.BASE_URL
 const SCOPES: { key: Scope; label: string; blurb: string }[] = [
@@ -108,7 +109,7 @@ export function App({ initialData }: { initialData?: Dataset } = {}) {
   // What a share says: the open person's line, else the sentence the page opens with.
   const openPerson = open ? data.coaches.find((c) => c.id === open) : undefined
   const shareText = openPerson
-    ? `${openPerson.name} has ${openPerson.total} national championship ${openPerson.total === 1 ? 'ring' : 'rings'}`
+    ? personLine(openPerson.name, openPerson.total)
     : 'Nick Saban has seven national championship rings. Scott Cochran, who ran his weight room, has eight.'
 
   return (
@@ -149,7 +150,7 @@ export function App({ initialData }: { initialData?: Dataset } = {}) {
         {cols.map((col, ci) => (
           <ol className="bcol" key={ci} start={ci * half + 1}>
             {col.map((c, i) => (
-              <CoachRow key={c.id} coach={c} rank={ci * half + i + 1} scope={scope as Scope} count={c.total}
+              <CoachRow key={c.id} coach={c} rank={ci * half + i + 1} scope={scope as Scope} count={c.total} built={data.meta.built}
                 expanded={open === c.id}
                 onToggle={() => { setTip(null); setOpen(open === c.id ? '' : c.id) }}
                 onHoverRing={(ring, el) => {
@@ -166,7 +167,7 @@ export function App({ initialData }: { initialData?: Dataset } = {}) {
       {linkedBelow && (
         <div className="board board-linked" onPointerLeave={() => setTip(null)}>
           <ol className="bcol" start={openIdx + 1}>
-            <CoachRow coach={linkedBelow} rank={openIdx + 1} scope={scope as Scope} count={linkedBelow.total}
+            <CoachRow coach={linkedBelow} rank={openIdx + 1} scope={scope as Scope} count={linkedBelow.total} built={data.meta.built}
               expanded onToggle={() => { setTip(null); setOpen('') }}
               onHoverRing={(ring, el) => {
                 if (!ring || !el) return setTip(null)
@@ -273,6 +274,8 @@ export function App({ initialData }: { initialData?: Dataset } = {}) {
       </section>
 
       <footer>
+        {/* to a person reusing a number, never to a model, and no licence (the open row's "Save image" hands over the card) */}
+        <p className="cite">{`Using a number from this page? Credit it as “Source: ${CREDIT_NAME}, ${CREDIT_PATH}”.`}</p>
         <a href="https://drewhoover.com/">drewhoover.com</a> ·{' '}
         <a href="https://github.com/DrewHoo/how-many-rings">source & receipts</a> ·{' '}
         <a href={KOFI_URL} onClick={() => track('kofi', { from: 'footer' })}>buy me a coffee</a>

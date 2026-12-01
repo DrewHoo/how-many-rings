@@ -209,3 +209,92 @@ footer a:hover { color: var(--gold-bright); }
 .notes summary:hover { color: var(--gold-bright); }
 .notes details[open] > summary { margin-bottom: 4px; }
 .notes details > p { margin: 8px 0 8px 14px; }
+
+/* ---------- "Save image" in an open row, and its preview ----------
+   The button sits at the row's right, level with the first line of the receipts, which run around it. It's quiet: the
+   filters' mono words in the links' gold, on the page's own color so it stands off the open row. Its target is 44px
+   whatever its box is. */
+.save-image {
+  float: right; position: relative; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 30px; padding: 0 10px; margin: 0 0 6px 12px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 3px;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; color: var(--gold-bright);
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: border-color 0.1s ease-out, transform 0.1s ease-out;
+}
+.save-image svg { width: 14px; height: 14px; flex: none; }
+.save-image:hover { border-color: var(--gold); }
+.save-image.loading { color: var(--muted); }
+.save-image::after, .preview-button::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%);
+}
+.save-image:active, .preview-button:active { transform: scale(0.97); }
+.save-image:focus-visible, .preview-button:focus-visible, .preview-x:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+/* the preview over the page: a sheet at the bottom of a phone, a box in the middle of a desktop, the page behind washed
+   with its own color at 70% */
+/* over drewhoover.com's back bar too (embed/back-bar.js, z-index 2147483000), which is part of the page behind */
+.preview-dim { position: fixed; inset: 0; z-index: 2147483001; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.preview {
+  position: fixed; z-index: 2147483002; left: 0; right: 0; bottom: 0;
+  display: grid; gap: 12px; justify-items: center;
+  padding: 44px 14px calc(20px + env(safe-area-inset-bottom));
+  background: var(--lift); border-top: 1px solid var(--line); border-radius: 6px 6px 0 0;
+  touch-action: none; transform: translateY(var(--dragged, 0px)); transition: transform 0.2s ease-out;
+}
+/* its own color under the screen's edge, so going a little past its place never shows the page there */
+.preview::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 24px; background: var(--lift); }
+.preview-image { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; border-radius: 3px; user-select: none; -webkit-user-drag: none; }
+.preview-actions { display: flex; gap: 8px; width: 100%; }
+.preview-button {
+  all: unset; position: relative; box-sizing: border-box; flex: 1;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 12px;
+  border-radius: 3px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap;
+  transition: transform 0.1s ease-out;
+}
+.preview-button.first { background: var(--gold-bright); color: #241d12; font-weight: 600; }
+.preview-button.second { color: var(--gold-bright); box-shadow: inset 0 0 0 1px var(--gold-bright); }
+.preview-credit { margin: 0; font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-align: center; }
+/* each phrase stays whole, so a narrow screen breaks the line at the bar and never inside the address */
+.preview-credit > span { white-space: nowrap; }
+.preview-credit .sep { color: var(--faint); }
+@media (min-width: 641px) { .preview-credit { font-size: 11.5px; letter-spacing: 0.02em; } }
+.preview-x {
+  all: unset; position: absolute; top: 0; right: 4px; width: 44px; height: 44px;
+  display: grid; place-items: center; cursor: pointer; color: var(--muted); font: 24px/1 var(--font-body);
+}
+.preview-x:hover { color: var(--ink); }
+/* it comes over the page in 220ms, a little past its place and back, and leaves in 120 (Putting Up Numbers' menu, since
+   this site has no sheet or menu of its own). A phone's sheet leaves by dropping from wherever a finger left it */
+.preview-dim[data-state="open"] { animation: dim-in 220ms ease-out; }
+.preview-dim[data-state="closed"] { animation: dim-out 120ms ease-out; }
+.preview[data-state="open"] { animation: sheet-in 220ms ease-out; }
+.preview[data-state="closed"] { animation: sheet-out 120ms ease-out; }
+@keyframes dim-in { from { opacity: 0; } }
+@keyframes dim-out { to { opacity: 0; } }
+@keyframes sheet-in { from { transform: translateY(100%); } 70% { transform: translateY(-8px); } }
+@keyframes sheet-out { from { transform: translateY(var(--dragged, 0px)); } to { opacity: 0; transform: translateY(calc(var(--dragged, 0px) + 24px)); } }
+/* under a finger it follows the finger with no easing */
+.preview.dragging { animation: none; transition: none; }
+@media (min-width: 641px) {
+  /* a desktop's grows out of the button that opened it (ImagePreview.tsx sets where from) */
+  .preview {
+    inset: 0; margin: auto; width: 640px; max-width: calc(100vw - 48px); height: fit-content;
+    padding: 44px 24px 22px; border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    touch-action: auto; transform: none; transition: none;
+  }
+  .preview::after { display: none; }
+  .preview[data-state="open"] { animation: menu-in 220ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .preview[data-state="closed"] { animation: menu-out 120ms ease-out; }
+}
+@keyframes menu-in { from { opacity: 0; transform: scale(0.86); } }
+@keyframes menu-out { to { opacity: 0; transform: scale(0.96); } }
+@media (prefers-reduced-motion: reduce) {
+  .save-image:active, .preview-button:active { transform: none; }
+  /* the preview is there, then gone */
+  .preview-dim, .preview { animation: none !important; transition: none !important; }
+}
+
+/* the footer's line on crediting a number, over the footer's links; its address can break on a phone */
+footer .cite { margin: 0 0 8px; overflow-wrap: anywhere; }

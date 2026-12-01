@@ -1,16 +1,20 @@
 import type { Coach, Ring, Scope } from '../lib/types.ts'
 import { ROLE_LABEL, inScope } from '../lib/types.ts'
 import { RingGlyphs, PlayerRingGlyphs } from './RingGlyphs.tsx'
+import { SaveImage } from './SaveImage.tsx'
+import { personImageHref, personLine } from '../lib/credit.ts'
 
 const BASE = import.meta.env.BASE_URL
 
 export function CoachRow({
-  coach, rank, scope, count, expanded, onToggle, onHoverRing,
+  coach, rank, scope, count, built, expanded, onToggle, onHoverRing,
 }: {
   coach: Coach
   rank: number
   scope: Scope
   count: number
+  /** the data's build date, which versions the person's image */
+  built: string
   expanded: boolean
   onToggle: () => void
   onHoverRing: (r: Ring | null, el: (EventTarget & SVGCircleElement) | null) => void
@@ -42,6 +46,8 @@ export function CoachRow({
 
       {expanded && (
         <div className="detail">
+          {/* at the right, level with the first line of the receipts, which run around it */}
+          <SaveImage href={personImageHref(coach.id, built)} alt={personLine(coach.name, coach.total)} open={coach.id} />
           {coach.player && (
             <div className="player-note">
               <div className="player-head">
